@@ -124,7 +124,7 @@ npm run build                   # tsc -b && vite build
 ### 4. 演示账号与知识库
 
 ```bash
-# 创建演示账号并写入演示数据（默认 demo / demo123456，上线前请修改）
+# 创建演示账号并写入演示数据
 uv run python scripts/seed_demo_user.py
 
 # 手动触发知识库重建（单产品或全量），或交给 beat 定时轮询
@@ -176,6 +176,4 @@ curl -X POST http://127.0.0.1:8001/api/v1/kb/reindex -d '{"product_id": 1}'
 
 ## 注意
 
-- `.env`、`insurance/deploy/milvus/user.yaml` 等含真实密钥的文件已在 `.gitignore` 中，请勿提交。
-- 演示账号 `demo` / `demo123456` 仅用于体验，正式环境请修改或删除。
 - 后端鉴权密钥由 `AUTH_SECRET_KEY` 提供；生产环境务必替换为强随机值并开启 HTTPS。
