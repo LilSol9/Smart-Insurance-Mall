@@ -2,7 +2,7 @@
 
 面向个人用户的**保险产品导购 + AI 顾问**一体化全栈项目：一边给可以按保障责任、价格、公司筛选的产品目录，一边让对话式顾问基于产品条款原文（RAG + 引用溯源）回答问题，并支持从"看懂"到"申请投保"的完整链路。
 
-- 前端：React 18 + Vite + TypeScript + antd 5（深墨蓝 × 黄铜金视觉体系）
+- 前端：React 18 + Vite + TypeScript + antd 5
 - 后端：FastAPI + LangGraph 多 Agent 编排 + SSE 流式输出
 - 检索：Milvus / Zilliz Cloud（dense + BM25 混合检索）+ DashScope embedding / rerank
 - 数据：PostgreSQL 16 + Redis 7 + RabbitMQ + Celery
