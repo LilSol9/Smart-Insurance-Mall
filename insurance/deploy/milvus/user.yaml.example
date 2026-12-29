@@ -1,0 +1,17 @@
+# Milvus 自定义配置模板。真文件 user.yaml 含真实 apikey、已被 .gitignore 排除，
+# 部署时复制为 user.yaml 并填入自己的 key：
+#   cp milvus/user.yaml.example milvus/user.yaml
+#
+# dashscope_apikey 用于 Milvus 的 rerank 服务（BGE reranker via DashScope）。
+credential:
+  dashscope_apikey:
+    apikey: sk-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+
+function:
+  rerank:
+    model:
+      providers:
+        ali:
+          # 引用上面 credential 块的名字，不是再填一遍 key
+          credential: dashscope_apikey
+          # url: https://dashscope.aliyuncs.com/api/v1/services/rerank/text-rerank/text-rerank

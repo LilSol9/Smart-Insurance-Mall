@@ -1,0 +1,75 @@
+/* ============================================================
+   保险商城 v2 设计令牌 —— 深墨蓝 + 黄铜金
+   全站唯一取色来源；金色只放在深色底上（#E3B25B on #0B1424 = 9.46:1）
+   ============================================================ */
+:root {
+  color-scheme: dark;
+
+  /* 底色与层级 */
+  --bg: #0b1424;
+  --rail: #0e192b;
+  --surface: #111c2e;      /* 卡片 / 行 hover */
+  --surface-2: #16233a;    /* 抬升：抽屉、弹窗、引用卡 */
+  --surface-3: #1c2b45;    /* 输入框 hover 等第三层 */
+
+  /* 线 */
+  --line: #26324a;
+  --line-strong: #2c3a55;
+
+  /* 文字三档 */
+  --text: #f5f1e8;
+  --text-2: #c9d2df;
+  --text-3: #8c9bb0;
+
+  /* 兼容别名与补充：产品卡使用 surface-1，发丝线用 line-subtle */
+  --surface-1: #111c2e;
+  --line-subtle: #1d2b42;
+
+  /* 黄铜金：唯一强调色（主按钮、价格、选中竖线） */
+  --gold: #e3b25b;
+  --gold-hover: #f0c877;
+  --gold-press: #cfa049;
+  --gold-soft: rgba(227, 178, 91, 0.12);
+  --gold-line: rgba(227, 178, 91, 0.34);
+  --gold-line-strong: rgba(227, 178, 91, 0.55);
+  --on-gold: #0b1424;
+
+  /* 语义色 */
+  --danger: #f08a6e;
+  --danger-soft: rgba(240, 138, 110, 0.12);
+  --danger-line: rgba(240, 138, 110, 0.42);
+  --success: #6fd3a0;
+  --success-soft: rgba(111, 211, 160, 0.12);
+  --success-line: rgba(111, 211, 160, 0.4);
+
+  /* 圆角 */
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 22px;
+  --radius-pill: 999px;
+
+  /* 阴影：只有抽屉 / 弹窗 / 引用卡一层 */
+  --shadow-pop: 0 24px 60px -20px rgba(0, 0, 0, 0.7);
+  --shadow-2: 0 18px 48px rgba(0, 0, 0, 0.4);
+
+  /* 字体 */
+  --font-sans: "Inter", "PingFang SC", "HarmonyOS Sans SC", "Microsoft YaHei", "Segoe UI", sans-serif;
+  --font-serif: Georgia, "Noto Serif SC", "Songti SC", "SimSun", serif;
+
+  /* 字号阶梯 12 / 13 / 14 / 16 / 20 / 28 / 44 */
+  --fs-xs: 12px;
+  --fs-sm: 13px;
+  --fs-md: 14px;
+  --fs-lg: 16px;
+  --fs-xl: 20px;
+  --fs-2xl: 28px;
+  --fs-3xl: 44px;
+
+  /* 布局 */
+  --rail-w: 232px;
+  --thread-w: 288px;
+  --chat-w: 760px;
+  --content-w: 1120px;
+  --topbar-h: 60px;
+}

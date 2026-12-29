@@ -1,0 +1,40 @@
+# ---------- 依赖 ----------
+node_modules/
+.venv/
+venv/
+
+# ---------- 构建产物 ----------
+dist/
+*.tsbuildinfo
+build/
+*.egg-info/
+
+# ---------- Python ----------
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# ---------- 密钥 / 环境变量（禁止提交）----------
+.env
+.env.*
+!.env.example
+insurance/deploy/milvus/user.yaml
+
+# ---------- 日志 ----------
+*.log
+logs/
+
+# ---------- IDE / 系统 ----------
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+
+# ---------- 本地工具产物 ----------
+.alma-snapshots/
+_design_audit/
+_course/

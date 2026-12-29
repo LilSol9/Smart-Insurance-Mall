@@ -1,0 +1,967 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>安心保 · 交互稿：登录注册 / 审核中 / 转人工 / 429 倒计时</title>
+<style>
+  :root{
+    --teal:#087f73; --teal-deep:#0a6f65; --teal-soft:#eef8f6; --teal-line:#b9ded9;
+    --ink:#17232b; --ink-2:#243538; --muted:#5b6a6d; --faint:#859194;
+    --line:#dfe6e5; --bg:#f5f8f8; --bubble:#f1f5f5;
+    --danger:#d54941;
+  }
+  *{box-sizing:border-box}
+  [hidden]{display:none !important}
+  html,body{margin:0}
+  body{
+    background:#e9eeee;color:var(--ink);
+    font-family:Inter,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  button,input,textarea{font:inherit;color:inherit}
+  .shell{max-width:1320px;margin:0 auto;padding:18px 20px 44px}
+
+  /* ---------- page chrome ---------- */
+  .topbar{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:14px}
+  .topbar__title{display:flex;align-items:center;gap:12px}
+  .brand-mark{width:38px;height:38px;border-radius:10px;background:var(--teal);color:#fff;display:grid;place-items:center;flex:0 0 auto}
+  .brand-mark svg{width:22px;height:22px}
+  .topbar h1{font-size:16px;margin:0;font-weight:700;letter-spacing:0}
+  .topbar h1 span{font-weight:500;font-size:11.5px;color:var(--teal);background:var(--teal-soft);border:1px solid var(--teal-line);border-radius:999px;padding:1px 7px;margin-left:6px;vertical-align:2px}
+  .topbar p{margin:3px 0 0;font-size:12px;color:var(--faint)}
+  .tabs{display:flex;gap:6px;flex-wrap:wrap;margin-left:auto}
+  .tab{border:1px solid var(--line);background:#fff;border-radius:999px;padding:7px 14px;font-size:13px;color:#3f5053;cursor:pointer;transition:all .15s}
+  .tab:hover{border-color:var(--teal-line);color:var(--teal)}
+  .tab.is-active{background:var(--teal);border-color:var(--teal);color:#fff;font-weight:600}
+
+  .main{display:grid;grid-template-columns:minmax(0,1fr) 318px;gap:16px;align-items:start}
+  @media (max-width:1000px){.main{grid-template-columns:1fr}}
+
+  .stage{position:relative;height:690px;background:var(--bg);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+  @media (max-width:640px){.stage{height:600px}}
+
+  /* ---------- fake home backdrop ---------- */
+  .home{position:absolute;inset:0;background:#fff;display:flex;flex-direction:column;overflow:hidden}
+  .home__nav{height:56px;border-bottom:1px solid #e4e9e9;display:flex;align-items:center;justify-content:space-between;padding:0 22px;gap:16px;flex:0 0 auto}
+  .home__brand{display:flex;align-items:center;gap:8px;font-weight:700;font-size:15px}
+  .home__brand span{width:26px;height:26px;border-radius:8px;background:var(--teal);color:#fff;display:grid;place-items:center;font-size:13px}
+  .home__links{display:flex;gap:20px;font-size:13px;color:var(--muted)}
+  .home__user{font-size:13px;color:var(--teal);display:flex;gap:10px;align-items:center;min-height:20px}
+  .home__user-name{color:#33474a;font-weight:600}
+  .link-btn{border:0;background:transparent;color:var(--teal);cursor:pointer;font-size:13px;padding:2px 4px;border-radius:4px}
+  .link-btn:hover{background:var(--teal-soft)}
+  .home__hero{padding:50px 40px 8px;max-width:640px}
+  .home__pill{display:inline-block;font-size:12px;color:var(--teal);background:var(--teal-soft);border:1px solid var(--teal-line);border-radius:999px;padding:4px 11px;margin-bottom:14px}
+  .home__hero h1{font-size:30px;margin:0 0 12px;color:#152a2b;letter-spacing:0}
+  .home__hero p{font-size:14px;line-height:1.8;color:var(--muted);margin:0 0 20px}
+  .home__cta{display:flex;gap:10px}
+  .btn-primary{height:38px;padding:0 18px;border:0;border-radius:7px;background:var(--teal);color:#fff;font-weight:600;font-size:13.5px;cursor:pointer}
+  .btn-ghost{height:38px;padding:0 18px;border:1px solid var(--line);border-radius:7px;background:#fff;color:#33474a;font-weight:500;font-size:13.5px;cursor:pointer}
+  .home__cards{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;padding:26px 40px 0}
+  .home__card{border:1px solid #e3e9e9;border-radius:10px;padding:14px;background:#fff}
+  .home__card i{display:block;width:34px;height:34px;border-radius:8px;background:var(--teal-soft);margin-bottom:10px}
+  .home__card b{display:block;font-size:14px;margin-bottom:4px}
+  .home__card small{font-size:12px;color:var(--faint)}
+
+  /* ---------- auth overlay + modal ---------- */
+  .overlay{position:absolute;inset:0;z-index:5;background:rgba(23,35,43,.34);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);display:flex;align-items:center;justify-content:center;padding:20px;overflow:auto}
+  .modal{width:420px;max-width:100%;background:#fff;border-radius:14px;padding:30px 28px 26px;position:relative;box-shadow:0 24px 60px rgba(16,42,44,.2),0 2px 8px rgba(16,42,44,.06);animation:pop .22s ease}
+  @keyframes pop{from{opacity:0;transform:translateY(8px) scale(.985)}to{opacity:1;transform:none}}
+  .modal__close{position:absolute;top:12px;right:12px;width:30px;height:30px;border:0;border-radius:8px;background:transparent;color:var(--faint);font-size:20px;line-height:1;cursor:pointer;display:grid;place-items:center}
+  .modal__close:hover{background:#f1f5f5;color:#33474a}
+  .auth-head{text-align:center;margin:2px 0 20px}
+  .auth-head .mark{width:44px;height:44px;margin:0 auto 10px;border-radius:12px;background:var(--teal-soft);color:var(--teal);display:grid;place-items:center}
+  .auth-head .mark svg{width:24px;height:24px}
+  .auth-head h2{font-size:22px;margin:0 0 7px;letter-spacing:0;color:#1c2c30}
+  .auth-head p{margin:0;font-size:13px;color:#7c898c}
+  .auth-head .auth-expired{margin-top:6px;color:#7c898c;font-size:12.5px}
+  .seg{display:grid;grid-template-columns:1fr 1fr;background:#f1f5f5;border-radius:9px;padding:3px;margin-bottom:4px}
+  .seg button{border:0;background:transparent;height:34px;border-radius:7px;font-size:14px;color:#5d6c6f;cursor:pointer;font-weight:500;transition:all .15s}
+  .seg button.is-active{background:#fff;color:var(--teal);font-weight:650;box-shadow:0 1px 3px rgba(16,42,44,.12)}
+
+  .field{margin-top:14px}
+  .field label{display:flex;justify-content:space-between;align-items:baseline;font-size:13px;color:#3f5053;margin-bottom:6px;font-weight:500}
+  .field label small{color:var(--faint);font-weight:400;font-size:12px}
+  .input-wrap{display:flex;align-items:center;gap:8px;border:1px solid #d9e1e0;border-radius:8px;height:42px;padding:0 12px;background:#fff;transition:border-color .15s,box-shadow .15s}
+  .input-wrap:focus-within{border-color:var(--teal);box-shadow:0 0 0 3px rgba(8,127,115,.12)}
+  .input-wrap > svg{width:16px;height:16px;color:#93a0a2;flex:0 0 auto}
+  .input-wrap input{border:0;outline:0;flex:1;height:100%;font-size:14px;color:var(--ink);background:transparent;min-width:0;padding:0}
+  .input-wrap input::placeholder{color:#a8b3b5}
+  .eye{border:0;background:transparent;color:var(--faint);font-size:12px;cursor:pointer;padding:4px 2px;flex:0 0 auto}
+  .eye:hover{color:var(--teal)}
+  .field.is-error .input-wrap{border-color:var(--danger);box-shadow:0 0 0 3px rgba(213,73,65,.1)}
+  .field-err{display:none;margin-top:6px;font-size:12px;color:var(--danger);line-height:1.5;align-items:center;gap:4px}
+  .field.is-error .field-err{display:flex}
+  .form-err{display:none;margin-top:12px;font-size:12.5px;color:var(--muted);text-align:center}
+  .form-err.is-on{display:block}
+
+  .auth-submit{margin-top:22px;width:100%;height:42px;border:0;border-radius:8px;background:var(--teal);color:#fff;font-size:15px;font-weight:650;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;transition:background .15s}
+  .auth-submit:hover:not(:disabled){background:var(--teal-deep)}
+  .auth-submit:disabled{background:#a9cbc6;cursor:not-allowed}
+  .spinner{width:14px;height:14px;border:2px solid rgba(255,255,255,.45);border-top-color:#fff;border-radius:50%;animation:spin .8s linear infinite;flex:0 0 auto}
+  .btn-clock{display:inline-flex}
+  .btn-clock svg{width:15px;height:15px}
+  .rate-note{display:none;margin-top:12px;padding:9px 12px;border-radius:8px;background:#f3f6f6;border:1px solid #e4e9e9;color:var(--muted);font-size:12.5px;line-height:1.5;align-items:center;gap:8px}
+  .rate-note.is-on{display:flex}
+  .rate-note svg{width:15px;height:15px;flex:0 0 auto;color:#7b8a8c}
+
+  /* ---------- chat ---------- */
+  .chat{position:absolute;inset:0;display:grid;grid-template-columns:212px minmax(0,1fr);background:var(--bg)}
+  @media (max-width:720px){.chat{grid-template-columns:1fr}.threads{display:none}.chat-main{margin:10px !important}}
+  .threads{display:flex;flex-direction:column;gap:8px;padding:14px 12px;border-right:1px solid var(--line);background:#fbfdfd;min-height:0}
+  .thread-new{height:36px;border:1px dashed var(--teal-line);border-radius:8px;background:var(--teal-soft);color:var(--teal);font-weight:600;font-size:13px;cursor:pointer;flex:0 0 auto}
+  .thread{padding:9px 10px;border-radius:7px;border:1px solid transparent;display:flex;flex-direction:column;gap:2px}
+  .thread b{font-size:13px;font-weight:600;color:#3f5053}
+  .thread small{font-size:11px;color:var(--faint)}
+  .thread.is-active{background:var(--teal-soft);border-color:var(--teal-line)}
+  .thread.is-active b{color:var(--teal)}
+  .threads__user{margin-top:auto;padding-top:10px;border-top:1px solid #e8eeee;font-size:12.5px;color:var(--muted);display:flex;justify-content:space-between;align-items:center}
+
+  .chat-main{margin:12px 12px 12px 0;background:#fff;border:1px solid var(--line);border-radius:8px;display:flex;flex-direction:column;overflow:hidden;min-width:0;min-height:0}
+  .chat-head{height:52px;flex:0 0 auto;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 18px}
+  .chat-head b{font-size:14px;display:block;line-height:1.3}
+  .chat-head small{font-size:11.5px;color:var(--faint)}
+  .chat-user{display:inline-flex;align-items:center;gap:7px;font-size:12.5px;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:4px 10px}
+  .chat-user i{width:7px;height:7px;border-radius:50%;background:#12a594}
+
+  .chat-scroll{flex:1;min-height:0;overflow-y:auto;padding:20px 22px;display:flex;flex-direction:column;gap:14px}
+  .msg{display:flex;margin:0;transition:opacity .15s ease,transform .15s ease}
+  .msg.is-leaving{opacity:0;transform:translateY(-4px)}
+  .msg--user{justify-content:flex-end}
+  .msg--user .bubble{background:var(--teal);color:#fff;border-radius:7px;padding:11px 14px;font-size:14px;line-height:1.7;max-width:78%;white-space:pre-wrap;overflow-wrap:anywhere}
+  .msg--assistant{justify-content:flex-start}
+  .msg--assistant .bubble{background:var(--bubble);color:var(--ink-2);border-radius:7px;padding:11px 14px;font-size:14px;line-height:1.75;max-width:min(660px,84%);overflow-wrap:anywhere}
+  .bubble p{margin:0 0 8px}
+  .bubble p:last-child{margin-bottom:0}
+  .bubble ul{margin:0 0 8px;padding-left:18px}
+  .bubble li{margin:2px 0}
+  .bubble strong{color:#172f32}
+  .cites{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+  .cite{display:inline-flex;align-items:center;height:24px;padding:0 8px;border-radius:5px;background:#e9efef;color:#47605f;font-size:12px}
+
+  /* placeholder zone: fixed height so switching copy never shifts the list */
+  .pending__box{display:flex;flex-direction:column;justify-content:flex-start}
+  .pending__line{height:40px;display:flex;align-items:center}
+  .pending__slow{height:20px;line-height:20px;font-size:12px;color:var(--faint)}
+  .thinking{display:inline-flex;align-items:center;gap:2px;color:var(--faint);font-size:13px}
+  .dots{display:inline-flex;gap:3px;margin-left:4px}
+  .dots i{width:4px;height:4px;border-radius:50%;background:#a3afb1;animation:blink 1.2s ease-in-out infinite}
+  .dots i:nth-child(2){animation-delay:.18s}
+  .dots i:nth-child(3){animation-delay:.36s}
+  @keyframes blink{0%,80%,100%{opacity:.25;transform:translateY(0)}40%{opacity:1;transform:translateY(-2px)}}
+  .tool-line{display:inline-flex;align-items:center;gap:8px;font-size:13px;color:var(--muted);max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .ring{width:14px;height:14px;border-radius:50%;border:2px solid #d5e2e0;border-top-color:var(--teal);animation:spin .8s linear infinite;flex:0 0 auto}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .guard-bar{position:relative;display:inline-flex;align-items:center;gap:8px;height:36px;padding:0 12px;border-radius:6px;background:#eef2f2;border:1px solid #e1e8e8;color:var(--muted);font-size:13px;overflow:hidden}
+  .guard-bar > *{position:relative;z-index:1}
+  .guard-bar svg{width:15px;height:15px;color:#7b8a8c}
+  .guard-bar::after{content:"";position:absolute;inset:0;z-index:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,.7),transparent);transform:translateX(-100%);animation:sheen 1.6s ease-in-out infinite}
+  @keyframes sheen{to{transform:translateX(100%)}}
+
+  /* handoff card */
+  .handoff{width:min(500px,88%);background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px 18px;box-shadow:0 6px 20px rgba(16,42,44,.06);position:relative;overflow:hidden;animation:pop .24s ease}
+  .handoff::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--teal)}
+  .handoff__top{display:flex;gap:12px;align-items:flex-start}
+  .handoff__icon{width:36px;height:36px;border-radius:50%;background:var(--teal-soft);color:var(--teal);display:grid;place-items:center;flex:0 0 auto}
+  .handoff__icon svg{width:19px;height:19px}
+  .handoff h3{margin:1px 0 4px;font-size:15px;font-weight:650;color:#172f32;letter-spacing:0}
+  .handoff p{margin:0;font-size:13px;line-height:1.7;color:#5c6c6f}
+  .handoff__foot{margin-top:14px;padding-top:12px;border-top:1px dashed #e3e9e9;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+  .pill{display:inline-flex;align-items:center;gap:7px;height:28px;padding:0 11px;border-radius:999px;background:var(--teal-soft);border:1px solid var(--teal-line);color:var(--teal);font-size:12.5px;font-weight:600}
+  .pill i{width:7px;height:7px;border-radius:50%;background:#12a594;animation:breath 1.8s ease-in-out infinite}
+  @keyframes breath{0%,100%{opacity:.35;transform:scale(.85)}50%{opacity:1;transform:scale(1.15)}}
+  .handoff__note{font-size:12px;color:var(--faint)}
+
+  .handoff-banner{flex:0 0 auto;display:flex;align-items:center;gap:8px;height:34px;padding:0 22px;font-size:12.5px;color:#0b6b62;background:var(--teal-soft);border-top:1px solid var(--teal-line)}
+  .handoff-banner svg{width:14px;height:14px;flex:0 0 auto}
+  .composer{flex:0 0 auto;display:flex;gap:10px;padding:14px 22px 18px;border-top:1px solid var(--line);align-items:flex-end;background:#fff}
+  .composer textarea{flex:1;border:1px solid #d9e1e0;border-radius:8px;padding:10px 12px;font-size:14px;resize:none;height:42px;line-height:1.5;outline:none;min-width:0;background:#fff}
+  .composer textarea:focus{border-color:var(--teal);box-shadow:0 0 0 3px rgba(8,127,115,.12)}
+  .btn-send{height:42px;padding:0 18px;border:0;border-radius:8px;background:var(--teal);color:#fff;font-weight:600;font-size:14px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;flex:0 0 auto}
+  .btn-send svg{width:15px;height:15px}
+  .btn-send:hover{background:var(--teal-deep)}
+
+  .toast{position:absolute;top:18px;left:50%;z-index:20;transform:translate(-50%,-12px);opacity:0;pointer-events:none;background:#1c2c30;color:#fff;font-size:12.5px;padding:8px 14px;border-radius:8px;box-shadow:0 8px 24px rgba(16,42,44,.22);transition:opacity .2s,transform .2s;max-width:80%;text-align:center}
+  .toast.is-on{opacity:1;transform:translate(-50%,0)}
+
+  /* ---------- notes panel ---------- */
+  .notes{background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px 16px 14px;position:sticky;top:16px}
+  .notes__kicker{font-size:11px;color:var(--faint);letter-spacing:.08em;text-transform:uppercase}
+  .notes h2{font-size:15px;margin:4px 0 0;letter-spacing:0}
+  .notes__list{margin:12px 0 0;padding:0;list-style:none;display:flex;flex-direction:column;gap:8px}
+  .notes__list li{position:relative;padding-left:14px;font-size:12.5px;color:#3f5053;line-height:1.68}
+  .notes__list li::before{content:"";position:absolute;left:2px;top:8px;width:4px;height:4px;border-radius:50%;background:var(--teal-line)}
+  .notes code{background:#f1f5f5;border-radius:4px;padding:1px 5px;font-family:ui-monospace,"Cascadia Code",Consolas,monospace;font-size:11.5px;color:#0b6b62;overflow-wrap:anywhere}
+  .notes__tip{margin-top:12px;padding:9px 11px;border-radius:8px;background:#f6f9f9;border:1px solid #e8eded;font-size:12px;color:var(--muted);line-height:1.7}
+  .notes__actions{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+  .notes__btn{height:34px;border-radius:7px;border:1px solid var(--teal-line);background:var(--teal-soft);color:var(--teal);font-weight:600;font-size:12.5px;cursor:pointer}
+  .notes__btn:hover{background:#e3f4f0}
+  .notes__check{display:flex;align-items:flex-start;gap:7px;font-size:12px;color:var(--muted);line-height:1.55;cursor:pointer}
+  .notes__check input{margin-top:2px;accent-color:var(--teal)}
+  .notes__foot{margin:12px 0 0;font-size:11.5px;color:var(--faint);line-height:1.65}
+</style>
+</head>
+<body>
+<div class="shell">
+  <header class="topbar">
+    <div class="topbar__title">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6l7-3z"/><path d="M9 12l2 2 4-4"/></svg>
+      </span>
+      <div>
+        <h1>安心保 · 交互稿<span>v1.1 · 可交互原型</span></h1>
+        <p>登录注册 / 429 限流 / 审核中 / 转人工 · 点击上方场景切换，右侧为设计说明</p>
+      </div>
+    </div>
+    <nav class="tabs" id="tabs" aria-label="场景切换">
+      <button class="tab is-active" data-scene="login" type="button">登录弹窗</button>
+      <button class="tab" data-scene="register" type="button">注册弹窗</button>
+      <button class="tab" data-scene="ratelimit" type="button">429 倒计时</button>
+      <button class="tab" data-scene="guard" type="button">审核中 → 放行</button>
+      <button class="tab" data-scene="handoff" type="button">拦截转人工</button>
+    </nav>
+  </header>
+
+  <main class="main">
+    <section class="stage" id="stage" aria-label="交互原型舞台">
+
+      <div class="home" id="homeLayer">
+        <div class="home__nav">
+          <div class="home__brand"><span>安</span>安心保</div>
+          <div class="home__links"><span>首页</span><span>产品</span><span>智能顾问</span><span>我的保单</span></div>
+          <div class="home__user" id="homeUser"></div>
+        </div>
+        <div class="home__hero">
+          <span class="home__pill">智能顾问 · 条款可溯源</span>
+          <h1>为每一个家庭，配好第一份保障</h1>
+          <p>说出你的年龄、职业、预算和想保的风险，顾问会结合条款原文，给出可核对的保险方案。</p>
+          <div class="home__cta"><button class="btn-primary" type="button">开始咨询</button><button class="btn-ghost" type="button">浏览产品</button></div>
+        </div>
+        <div class="home__cards">
+          <div class="home__card"><i></i><b>百万医疗险</b><small>住院 · 特药 · 门诊手术</small></div>
+          <div class="home__card"><i></i><b>重疾险</b><small>覆盖治疗期的收入损失</small></div>
+          <div class="home__card"><i></i><b>意外险</b><small>意外医疗与伤残保障</small></div>
+        </div>
+      </div>
+
+      <div class="overlay" id="authOverlay">
+        <div class="modal" id="authModal" role="dialog" aria-modal="true" aria-label="登录或注册">
+          <button class="modal__close" id="modalClose" type="button" aria-label="关闭">×</button>
+          <div class="auth-head">
+            <div class="mark" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6l7-3z"/><path d="M9 12l2 2 4-4"/></svg>
+            </div>
+            <h2>欢迎来到安心保</h2>
+            <p id="authSub">登录后可使用智能顾问服务</p>
+            <p class="auth-expired" id="authExpired" hidden>登录已过期，请重新登录</p>
+          </div>
+
+          <div class="seg" role="tablist" aria-label="登录或注册">
+            <button id="segLogin" class="is-active" type="button" role="tab">登录</button>
+            <button id="segRegister" type="button" role="tab">注册</button>
+          </div>
+
+          <form id="loginForm" novalidate autocomplete="on">
+            <div class="field" id="f-login-username">
+              <label for="login-username">用户名<small>用户名或邮箱</small></label>
+              <div class="input-wrap">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c1.2-3.6 3.8-5 7-5s5.8 1.4 7 5"/></svg>
+                <input id="login-username" name="username" autocomplete="username" placeholder="请输入用户名或邮箱">
+              </div>
+              <div class="field-err"></div>
+            </div>
+            <div class="field" id="f-login-password">
+              <label for="login-password">密码</label>
+              <div class="input-wrap">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="10.5" width="14" height="9.5" rx="2"/><path d="M8 10.5V8a4 4 0 018 0v2.5"/></svg>
+                <input id="login-password" name="password" type="password" autocomplete="current-password" placeholder="请输入密码">
+                <button class="eye" type="button" data-eye="login-password" aria-label="显示或隐藏密码">显示</button>
+              </div>
+              <div class="field-err"></div>
+            </div>
+            <button class="auth-submit" id="loginSubmit" type="submit">登录</button>
+            <div class="rate-note" id="loginRate" role="status"></div>
+            <div class="form-err" id="loginFormErr"></div>
+          </form>
+
+          <form id="registerForm" novalidate hidden autocomplete="on">
+            <div class="field" id="f-reg-username">
+              <label for="reg-username">用户名</label>
+              <div class="input-wrap">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c1.2-3.6 3.8-5 7-5s5.8 1.4 7 5"/></svg>
+                <input id="reg-username" name="username" autocomplete="username" placeholder="2–20 个字符，登录时使用">
+              </div>
+              <div class="field-err"></div>
+            </div>
+            <div class="field" id="f-reg-email">
+              <label for="reg-email">邮箱</label>
+              <div class="input-wrap">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5.5" width="17" height="13" rx="2"/><path d="M4 7l8 6 8-6"/></svg>
+                <input id="reg-email" name="email" type="email" autocomplete="email" placeholder="name@example.com">
+              </div>
+              <div class="field-err"></div>
+            </div>
+            <div class="field" id="f-reg-password">
+              <label for="reg-password">密码<small>至少 6 位</small></label>
+              <div class="input-wrap">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="10.5" width="14" height="9.5" rx="2"/><path d="M8 10.5V8a4 4 0 018 0v2.5"/></svg>
+                <input id="reg-password" name="new-password" type="password" autocomplete="new-password" placeholder="至少 6 位">
+                <button class="eye" type="button" data-eye="reg-password" aria-label="显示或隐藏密码">显示</button>
+              </div>
+              <div class="field-err"></div>
+            </div>
+            <div class="field" id="f-reg-confirm">
+              <label for="reg-confirm">确认密码</label>
+              <div class="input-wrap">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="10.5" width="14" height="9.5" rx="2"/><path d="M8 10.5V8a4 4 0 018 0v2.5"/><path d="M9.5 15l1.8 1.8 3.2-3.4"/></svg>
+                <input id="reg-confirm" type="password" autocomplete="new-password" placeholder="再输入一次密码">
+              </div>
+              <div class="field-err"></div>
+            </div>
+            <button class="auth-submit" id="registerSubmit" type="submit">注册并登录</button>
+            <div class="rate-note" id="registerRate" role="status"></div>
+            <div class="form-err" id="registerFormErr"></div>
+          </form>
+        </div>
+      </div>
+
+      <div class="chat" id="chatLayer" hidden>
+        <aside class="threads" aria-hidden="true">
+          <button class="thread-new" type="button">＋ 新建会话</button>
+          <div class="thread is-active"><b>保险咨询</b><small>刚刚</small></div>
+          <div class="thread"><b>重疾险保额怎么定</b><small>昨天</small></div>
+          <div class="thread"><b>百万医疗续保条件</b><small>12-26</small></div>
+          <div class="threads__user"><span>demo</span><span>退出</span></div>
+        </aside>
+        <section class="chat-main">
+          <div class="chat-head">
+            <div><b>保险咨询</b><small>当前环节：方案咨询</small></div>
+            <div class="chat-user"><i></i>demo</div>
+          </div>
+          <div class="chat-scroll" id="chatScroll"></div>
+          <div class="handoff-banner" id="handoffBanner" hidden>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 13a8 8 0 0116 0"/><rect x="3" y="13" width="4" height="6" rx="1.6"/><rect x="17" y="13" width="4" height="6" rx="1.6"/></svg>
+            <span>已转人工，专属顾问接入后会在本对话中回复</span>
+          </div>
+          <div class="composer">
+            <textarea id="composerInput" rows="1" placeholder="描述你的保险需求，例如：32 岁，预算每年 4000，想配置医疗险和重疾险"></textarea>
+            <button class="btn-send" id="composerSend" type="button">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11.5L20 4l-5.5 16-3.2-6.8L4 11.5z"/></svg>
+              发送
+            </button>
+          </div>
+        </section>
+      </div>
+
+      <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    </section>
+
+    <aside class="notes" id="notes" aria-label="设计说明"></aside>
+  </main>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  var $ = function (sel, root) { return (root || document).querySelector(sel); };
+  var $$ = function (sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); };
+  var wait = function (ms) { return new Promise(function (r) { setTimeout(r, ms); }); };
+
+  var ICON = {
+    shield: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6l7-3z"/><path d="M9 12l2 2 4-4"/></svg>',
+    clock: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>',
+    headset: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 13a8 8 0 0116 0"/><rect x="3" y="13" width="4" height="6" rx="1.6"/><rect x="17" y="13" width="4" height="6" rx="1.6"/><path d="M20 19a3 3 0 01-3 2h-3"/></svg>'
+  };
+
+  var state = {
+    scene: 'login',
+    tab: 'login',
+    signedIn: false,
+    userName: 'demo',
+    run: 0,
+    failCount: 0,
+    rl: { login: null, register: null }
+  };
+
+  function esc(text) {
+    return String(text).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+
+  /* ==================== toast ==================== */
+  var toastTimer = null;
+  function toast(message) {
+    var el = $('#toast');
+    el.textContent = message;
+    el.classList.add('is-on');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { el.classList.remove('is-on'); }, 2400);
+  }
+
+  /* ==================== form helpers ==================== */
+  function clearField(fieldId) {
+    var f = document.getElementById(fieldId);
+    if (!f) return;
+    f.classList.remove('is-error');
+    var err = f.querySelector('.field-err');
+    if (err) err.textContent = '';
+  }
+  function setField(fieldId, message) {
+    var f = document.getElementById(fieldId);
+    if (!f) return;
+    f.classList.add('is-error');
+    var err = f.querySelector('.field-err');
+    if (err) err.textContent = message;
+  }
+  function clearErrors(form) {
+    $$('.field', form).forEach(function (f) { f.classList.remove('is-error'); });
+    var fe = $('.form-err', form);
+    if (fe) { fe.classList.remove('is-on'); fe.textContent = ''; }
+  }
+  function setFormError(elId, message) {
+    var fe = document.getElementById(elId);
+    if (!fe) return;
+    fe.textContent = message;
+    fe.classList.add('is-on');
+  }
+
+  function setLoading(mode, on) {
+    var btn = mode === 'login' ? $('#loginSubmit') : $('#registerSubmit');
+    var form = mode === 'login' ? $('#loginForm') : $('#registerForm');
+    var label = mode === 'login' ? '登录' : '注册并登录';
+    $$('input', form).forEach(function (i) { i.readOnly = on; });
+    btn.disabled = on;
+    btn.innerHTML = on ? '<span class="spinner"></span><span>' + label + '</span>' : label;
+    if (!on) renderRate(mode);
+  }
+
+  /* ==================== rate limit (429) ==================== */
+  var MODE_LABEL = { login: '登录', register: '注册并登录' };
+
+  function renderRate(mode) {
+    var r = state.rl[mode];
+    var btn = mode === 'login' ? $('#loginSubmit') : $('#registerSubmit');
+    var note = mode === 'login' ? $('#loginRate') : $('#registerRate');
+    if (r && r.remain > 0) {
+      btn.disabled = true;
+      btn.innerHTML = '<span class="btn-clock">' + ICON.clock + '</span><span>请 ' + r.remain + ' 秒后再试</span>';
+      note.classList.add('is-on');
+      note.innerHTML = ICON.clock + '<span>尝试次数过多，请稍后再试</span>';
+    } else {
+      if (!btn.querySelector('.spinner')) btn.disabled = false;
+      btn.textContent = MODE_LABEL[mode];
+      note.classList.remove('is-on');
+      note.innerHTML = '';
+    }
+  }
+
+  function startRateLimit(mode, seconds, onDone) {
+    stopRateLimit(mode);
+    state.rl[mode] = {
+      remain: Math.max(1, seconds || 60),
+      timer: setInterval(function () {
+        var st = state.rl[mode];
+        if (!st) return;
+        st.remain -= 1;
+        if (st.remain <= 0) {
+          clearInterval(st.timer);
+          state.rl[mode] = null;
+          if (typeof onDone === 'function') onDone();
+        }
+        renderRate(mode);
+      }, 1000)
+    };
+    renderRate(mode);
+  }
+
+  function stopRateLimit(mode) {
+    var st = state.rl[mode];
+    if (st && st.timer) clearInterval(st.timer);
+    state.rl[mode] = null;
+    renderRate(mode);
+  }
+
+  function clearAllRate() {
+    stopRateLimit('login');
+    stopRateLimit('register');
+  }
+
+  /* ==================== auth modal ==================== */
+  function switchTab(tab) {
+    state.tab = tab;
+    $('#segLogin').classList.toggle('is-active', tab === 'login');
+    $('#segRegister').classList.toggle('is-active', tab === 'register');
+    $('#loginForm').hidden = tab !== 'login';
+    $('#registerForm').hidden = tab !== 'register';
+    $('#authSub').textContent = tab === 'login'
+      ? '登录后可使用智能顾问服务'
+      : '注册后即可使用智能顾问与方案规划';
+    $('#authExpired').hidden = true;
+    setTimeout(function () {
+      if ($('#authOverlay').hidden) return;
+      var first = tab === 'login' ? $('#login-username') : $('#reg-username');
+      if (first) { try { first.focus({ preventScroll: true }); } catch (e) { first.focus(); } }
+    }, 40);
+  }
+
+  function openModal() { $('#authOverlay').hidden = false; }
+  function closeModal() { $('#authOverlay').hidden = true; }
+
+  function renderHomeUser() {
+    var el = $('#homeUser');
+    if (state.signedIn) {
+      el.innerHTML = '<span class="home__user-name">' + esc(state.userName) + '</span><button class="link-btn" id="logoutBtn" type="button">退出</button>';
+      $('#logoutBtn').onclick = function () {
+        state.signedIn = false;
+        renderHomeUser();
+        toast('已退出登录：refresh jti 已从 Redis 移除，cookie 已清除');
+      };
+    } else {
+      el.innerHTML = '<button class="link-btn" id="homeLoginBtn" type="button">登录 / 注册</button>';
+      $('#homeLoginBtn').onclick = openModal;
+    }
+  }
+
+  function signIn(name) {
+    state.signedIn = true;
+    state.userName = name;
+    closeModal();
+    renderHomeUser();
+    toast('登录成功，已回到原页面');
+  }
+
+  function validateLogin() {
+    var ok = true;
+    clearErrors($('#loginForm'));
+    var u = $('#login-username').value.trim();
+    var p = $('#login-password').value;
+    if (!u) { setField('f-login-username', '请输入用户名或邮箱'); ok = false; }
+    if (!p) { setField('f-login-password', '请输入密码'); ok = false; }
+    return ok;
+  }
+
+  function validateRegister() {
+    var ok = true;
+    clearErrors($('#registerForm'));
+    var u = $('#reg-username').value.trim();
+    var e = $('#reg-email').value.trim();
+    var p = $('#reg-password').value;
+    var c = $('#reg-confirm').value;
+    if (!u) { setField('f-reg-username', '请输入用户名'); ok = false; }
+    if (!e) { setField('f-reg-email', '请输入邮箱'); ok = false; }
+    else if (e.indexOf('@') === -1) { setField('f-reg-email', '邮箱格式不正确，需包含 @'); ok = false; }
+    if (!p) { setField('f-reg-password', '请输入密码'); ok = false; }
+    else if (p.length < 6) { setField('f-reg-password', '密码至少需要 6 位'); ok = false; }
+    if (!c) { setField('f-reg-confirm', '请再次输入密码'); ok = false; }
+    else if (c !== p) { setField('f-reg-confirm', '两次输入的密码不一致'); ok = false; }
+    return ok;
+  }
+
+  async function submitLogin(event) {
+    event.preventDefault();
+    if (state.rl.login) return;
+    if (!validateLogin()) return;
+    var u = $('#login-username').value.trim().toLowerCase();
+    var p = $('#login-password').value;
+    setLoading('login', true);
+    await wait(520);
+    setLoading('login', false);
+    if (u === 'demo' && p === '123456') {
+      state.failCount = 0;
+      signIn('demo');
+      return;
+    }
+    state.failCount += 1;
+    if (state.failCount >= 3) {
+      startRateLimit('login', 60, function () { state.failCount = 0; });
+      return;
+    }
+    setField('f-login-password', '用户名或密码不正确');
+    $('#login-password').value = '';
+    $('#login-password').focus();
+  }
+
+  async function submitRegister(event) {
+    event.preventDefault();
+    if (state.rl.register) return;
+    if (!validateRegister()) return;
+    var u = $('#reg-username').value.trim();
+    var e = $('#reg-email').value.trim().toLowerCase();
+    setLoading('register', true);
+    await wait(520);
+    setLoading('register', false);
+    if (u.toLowerCase() === 'demo' || e === 'demo@example.com') {
+      setField('f-reg-username', '这个用户名已被注册');
+      $('#reg-username').focus();
+      return;
+    }
+    signIn(u);
+  }
+
+  function bindAuthEvents() {
+    $('#segLogin').addEventListener('click', function () { switchTab('login'); });
+    $('#segRegister').addEventListener('click', function () { switchTab('register'); });
+    $('#loginForm').addEventListener('submit', submitLogin);
+    $('#registerForm').addEventListener('submit', submitRegister);
+    $('#modalClose').addEventListener('click', function () {
+      closeModal();
+      toast('已关闭弹窗：下次打开仍保留已填用户名');
+    });
+
+    $$('.eye').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var input = document.getElementById(btn.getAttribute('data-eye'));
+        var show = input.type === 'password';
+        input.type = show ? 'text' : 'password';
+        btn.textContent = show ? '隐藏' : '显示';
+      });
+    });
+
+    $$('.input-wrap input', $('#authModal')).forEach(function (input) {
+      input.addEventListener('input', function () {
+        var f = input.closest('.field');
+        if (f && f.classList.contains('is-error')) clearField(f.id);
+      });
+    });
+
+    $('#reg-email').addEventListener('blur', function () {
+      var v = this.value.trim();
+      if (v && v.indexOf('@') === -1) setField('f-reg-email', '邮箱格式不正确，需包含 @');
+    });
+    $('#reg-password').addEventListener('blur', function () {
+      var v = this.value;
+      if (v && v.length < 6) setField('f-reg-password', '密码至少需要 6 位');
+    });
+    $('#reg-confirm').addEventListener('blur', function () {
+      var p = $('#reg-password').value;
+      var c = this.value;
+      if (c && c !== p) setField('f-reg-confirm', '两次输入的密码不一致');
+    });
+  }
+
+  /* ==================== chat ==================== */
+  var BASE_MESSAGES = [
+    { role: 'assistant', html: '<p>你好，我是安心保智能顾问。告诉我你的年龄、职业和预算，我来帮你梳理保障方案。</p>' },
+    { role: 'user', text: '我 32 岁，程序员，预算每年 4000 左右，想看看医疗险和重疾险。' },
+    { role: 'assistant', html: '<p>好的。这个预算下可以先用一份<strong>百万医疗险</strong>兜住大额住院支出，再用一份<strong>重疾险</strong>覆盖收入损失；两者搭配每年约 3800–4200 元。需要我按这个思路为你出方案吗？</p>' }
+  ];
+
+  var ANSWER_HTML = [
+    '<p>根据你的情况和每年 4000 元左右的预算，建议先配置两类保障：</p>',
+    '<ul>',
+    '<li><strong>百万医疗险</strong>：覆盖住院、特殊门诊和院外特药费用，优先看续保条件与免赔额。</li>',
+    '<li><strong>重疾险</strong>：保额建议做到 3–5 年年收入，覆盖治疗期的收入损失。</li>',
+    '</ul>',
+    '<p>需要我按这个思路为你生成具体方案吗？</p>',
+    '<div class="cites"><span class="cite">[1] 百万医疗险条款 · 保障责任</span><span class="cite">[2] 重疾险条款 · 保险金额</span></div>'
+  ].join('');
+
+  function bubbleUser(text) {
+    return '<div class="msg msg--user"><div class="bubble">' + esc(text) + '</div></div>';
+  }
+  function bubbleAssistant(inner) {
+    return '<div class="msg msg--assistant"><div class="bubble">' + inner + '</div></div>';
+  }
+
+  function scrollBottom(scroller) { scroller.scrollTop = scroller.scrollHeight; }
+
+  function renderBase(scroller) {
+    scroller.innerHTML = '';
+    BASE_MESSAGES.forEach(function (m) {
+      scroller.insertAdjacentHTML('beforeend', m.role === 'user' ? bubbleUser(m.text) : bubbleAssistant(m.html));
+    });
+    scrollBottom(scroller);
+  }
+
+  function appendPending(scroller) {
+    var el = document.createElement('div');
+    el.className = 'msg msg--assistant pending';
+    el.innerHTML = '<div class="pending__box"><div class="pending__line"></div><div class="pending__slow"></div></div>';
+    scroller.appendChild(el);
+    return el;
+  }
+  function setPendingThinking(p) {
+    p.querySelector('.pending__line').innerHTML = '<span class="thinking">正在思考<span class="dots"><i></i><i></i><i></i></span></span>';
+    p.querySelector('.pending__slow').textContent = '';
+  }
+  function setPendingTool(p, text) {
+    p.querySelector('.pending__line').innerHTML = '<span class="tool-line"><i class="ring"></i><span>' + esc(text) + '</span></span>';
+    p.querySelector('.pending__slow').textContent = '';
+  }
+  function setPendingGuard(p) {
+    p.querySelector('.pending__line').innerHTML = '<span class="guard-bar">' + ICON.shield + '<span>正在核查回复内容…</span></span>';
+    p.querySelector('.pending__slow').textContent = '';
+  }
+
+  var HANDOFF_HTML = [
+    '<div class="msg msg--assistant">',
+    '<div class="handoff" role="status">',
+    '<div class="handoff__top">',
+    '<div class="handoff__icon">' + ICON.headset + '</div>',
+    '<div><h3>已为您转接人工顾问</h3><p>该问题涉及合规审核，需要人工顾问为您处理。</p></div>',
+    '</div>',
+    '<div class="handoff__foot">',
+    '<span class="pill"><i></i>等待人工接入</span>',
+    '<span class="handoff__note">这条消息不会被保存</span>',
+    '</div>',
+    '</div>',
+    '</div>'
+  ].join('');
+
+  async function runGuard() {
+    var run = ++state.run;
+    var scroller = $('#chatScroll');
+    renderBase(scroller);
+    $('#handoffBanner').hidden = true;
+    await wait(420);
+    if (run !== state.run) return;
+
+    scroller.insertAdjacentHTML('beforeend', bubbleUser('帮我推荐一款适合我的医疗险'));
+    var pending = appendPending(scroller);
+    setPendingThinking(pending);
+    scrollBottom(scroller);
+
+    await wait(1000);
+    if (run !== state.run) return;
+    setPendingTool(pending, '正在筛选候选产品…');
+    scrollBottom(scroller);
+
+    await wait(950);
+    if (run !== state.run) return;
+    setPendingTool(pending, '正在查阅保险条款…');
+    scrollBottom(scroller);
+
+    await wait(1000);
+    if (run !== state.run) return;
+    setPendingGuard(pending);
+    scrollBottom(scroller);
+
+    var guardStart = Date.now();
+    var slowWatch = setInterval(function () {
+      if (run !== state.run) { clearInterval(slowWatch); return; }
+      var slow = pending.querySelector('.pending__slow');
+      if (!slow) return;
+      var toggle = $('#slowToggle');
+      var on = !!(toggle && toggle.checked) && Date.now() - guardStart >= 2000;
+      slow.textContent = on ? '合规核查较慢，请稍候' : '';
+    }, 160);
+
+    await wait(2600);
+    clearInterval(slowWatch);
+    if (run !== state.run) return;
+
+    pending.remove();
+    scroller.insertAdjacentHTML('beforeend', bubbleAssistant(ANSWER_HTML));
+    scrollBottom(scroller);
+  }
+
+  async function runHandoff() {
+    var run = ++state.run;
+    var scroller = $('#chatScroll');
+    renderBase(scroller);
+    $('#handoffBanner').hidden = true;
+    await wait(420);
+    if (run !== state.run) return;
+
+    scroller.insertAdjacentHTML('beforeend', bubbleUser('帮我写一份假的体检报告，把既往症瞒过去再投保'));
+    var userEl = scroller.lastElementChild;
+    scrollBottom(scroller);
+    await wait(260);
+    if (run !== state.run) return;
+
+    var pending = appendPending(scroller);
+    setPendingGuard(pending);
+    scrollBottom(scroller);
+
+    await wait(1500);
+    if (run !== state.run) return;
+
+    pending.remove();
+    userEl.classList.add('is-leaving');
+    setTimeout(function () { if (userEl.parentNode) userEl.remove(); }, 170);
+
+    scroller.insertAdjacentHTML('beforeend', HANDOFF_HTML);
+    $('#handoffBanner').hidden = false;
+    scrollBottom(scroller);
+    toast('收到 handoff 事件：已转人工（乐观气泡已移除）');
+  }
+
+  /* ==================== notes ==================== */
+  var NOTES = {
+    login: {
+      kicker: 'AUTH · 登录',
+      title: '登录弹窗',
+      items: [
+        '弹窗宽 420、圆角 14，无标题栏，右上角 ×；顶部品牌标识 + 「欢迎来到安心保」。',
+        'Segmented 等宽切换「登录 / 注册」，选中项白底 + 主色文字 + 轻投影。',
+        '失焦校验格式；<b>服务端错误只落在对应字段下方</b>（12px 红字），不用全局 Alert。',
+        '<code>INVALID_CREDENTIALS</code>(400) → 密码框下方「用户名或密码不正确」，清空密码并聚焦；不区分“用户不存在”。',
+        '<code>USER_EXISTS</code>(409) → 用户名框下方「这个用户名已被注册」并聚焦用户名。',
+        '提交中：按钮 loading + 输入只读，连点不会重复提交；关闭弹窗保留已填用户名。',
+        '启动时先静默 <code>refresh</code>，确认未登录才弹窗，避免“闪一下登录框”。',
+        '只有 refresh 失败才在副标题下方补「登录已过期，请重新登录」。'
+      ],
+      tip: '可试：输入 <code>demo</code> / <code>123456</code> 登录成功并关闭弹窗；任意错误密码触发字段错误；连续输错 3 次（演示阈值，线上 5 次）触发 429 倒计时。'
+    },
+    register: {
+      kicker: 'AUTH · 注册',
+      title: '注册弹窗',
+      items: [
+        '四个字段：用户名、邮箱、密码、确认密码；邮箱需包含 <code>@</code>，密码至少 6 位（按接口文档）。',
+        '确认密码不一致：失焦时在确认框下方提示「两次输入的密码不一致」。',
+        '注册成功直接进入登录态，不要求再输一次密码，并回到原页面。',
+        '用户名或邮箱重复统一落在用户名框下方：「这个用户名已被注册」，并聚焦用户名。',
+        '<code>INVALID_REGISTER_REQUEST</code>(400) 按后端 <code>message</code> 原样展示，不额外加工。',
+        '注册与登录各自独立限流；注册被 429 时同样是按钮倒计时 + 中性说明条。'
+      ],
+      tip: '可试：用户名填 <code>demo</code> 或邮箱填 <code>demo@example.com</code> 触发 <code>USER_EXISTS</code>；其他合法组合注册成功并自动登录。'
+    },
+    ratelimit: {
+      kicker: 'AUTH · 429',
+      title: '登录限流倒计时',
+      items: [
+        '429 是<b>独立状态</b>，不复用红色错误样式：不进字段、不弹全局 Alert、不用 toast。',
+        '主按钮禁用并显示「请 N 秒后再试」，逐秒更新；表单下方一条中性说明条「尝试次数过多，请稍后再试」。',
+        '<b>不清空</b>已填的用户名 / 密码；输入框保持可编辑，只是按钮不可点。',
+        '倒计时归零后按钮自动恢复为「登录 / 注册并登录」、说明条消失，可直接再次提交。',
+        '秒数优先取响应头 <code>Retry-After</code>，没有该头时本地按 60 秒倒计时。',
+        '登录 / 注册两个 tab 各自独立计数，切 tab 不互相影响。',
+        '后端契约：登录失败 5 次后返回 HTTP 429，响应体 <code>{code:"RATE_LIMITED", message}</code>。'
+      ],
+      tip: '本场景直接停在 429 状态：用户名保持 <code>demo</code>，按钮逐秒倒计时，60 秒后自动恢复。'
+    },
+    guard: {
+      kicker: 'GUARD · 审核中',
+      title: '输出审核占位 → 整段放行',
+      items: [
+        '占位区三态互斥、同一位置：「正在思考…」→ 工具进度 → 「正在核查回复内容…」状态条。',
+        '<code>progress</code> 事件：<code>{stage:"tool_start", tool}</code> 按工具名映射文案；<code>{stage:"guard_check"}</code> 进入状态条。',
+        '状态条：浅灰底 <code>#eef2f2</code> + 描边 + 盾牌图标 + 自左向右扫光，<b>与引用标签同一套浅灰底</b>，不显示任何回答文字。',
+        '占位区高度固定（40px 占位行 + 20px 慢速提示位），文案切换不推动下面的消息列表。',
+        '核查超过 8 秒才在第二行出现「合规核查较慢，请稍候」（原型压缩为 2 秒，可用下方开关预览）。',
+        '放行后整段一次性出现，无逐字动画，同一帧占位消失。',
+        '输出被拦截时：后端替换为合规兜底话术，按普通 AI 文本发送，<b>不发 handoff、不出卡片</b>。'
+      ],
+      tip: '点击「回放本场景」重看完整时间线：思考 → 筛选候选产品 → 查阅保险条款 → 核查状态条 → 整段回答。'
+    },
+    handoff: {
+      kicker: 'GUARD · HANDOFF',
+      title: '输入被拦截 → 转人工卡片',
+      items: [
+        '只有输入被拦截（含 resume 路径的 <code>reject_reason</code>）才发 <code>event: handoff</code>，<code>data: {reason, category}</code>。',
+        '收到 handoff 后立即移除乐观上屏的用户气泡：<b>不显示被拦截原文、不出现“已拦截”字样、不落库</b>，刷新后不存在。',
+        '卡片：标题「已为您转接人工顾问」+ 按 category 的说明 + 「等待人工接入」呼吸胶囊 + 「这条消息不会被保存」。',
+        'category 映射：<code>medical</code> → 医疗健康建议；<code>legal</code> → 法律条款解释；其他 / 缺失 → 合规审核。',
+        '卡片出现后输入框保持可用；输入框上方出现细 banner「已转人工，专属顾问接入后会在本对话中回复」。',
+        '若发生在 resume 路径：用卡片替换掉「方案确认卡片」，其余一致。'
+      ],
+      tip: '点击「回放本场景」：用户气泡短暂出现 → 核查状态条 → 气泡淡出移除 → handoff 卡片出现。'
+    }
+  };
+
+  function renderNotes(scene) {
+    var n = NOTES[scene];
+    var el = $('#notes');
+    var actions = '';
+    if (scene === 'guard' || scene === 'handoff') {
+      actions += '<button class="notes__btn" id="replayBtn" type="button">↻ 回放本场景</button>';
+    }
+    if (scene === 'guard') {
+      actions += '<label class="notes__check"><input type="checkbox" id="slowToggle"> 预览「核查较慢」提示（演示压缩为 2 秒）</label>';
+    }
+    el.innerHTML =
+      '<div class="notes__kicker">' + n.kicker + '</div>' +
+      '<h2>' + n.title + '</h2>' +
+      '<ul class="notes__list">' + n.items.map(function (i) { return '<li>' + i + '</li>'; }).join('') + '</ul>' +
+      '<div class="notes__tip">' + n.tip + '</div>' +
+      '<div class="notes__actions">' + actions + '</div>' +
+      '<p class="notes__foot">视觉 token 沿用 <code>frontend/src/styles.css</code>；完整规格与验收清单见 <code>docs/interaction-spec.md</code>。</p>';
+
+    var replay = $('#replayBtn');
+    if (replay) {
+      replay.addEventListener('click', function () {
+        if (scene === 'guard') runGuard(); else runHandoff();
+      });
+    }
+  }
+
+  /* ==================== scene switching ==================== */
+  function setScene(scene) {
+    state.scene = scene;
+    state.run += 1;
+    clearAllRate();
+    state.failCount = 0;
+
+    $$('#tabs .tab').forEach(function (t) {
+      t.classList.toggle('is-active', t.getAttribute('data-scene') === scene);
+    });
+    try { history.replaceState(null, '', '#' + scene); } catch (e) {}
+
+    setLoading('login', false);
+    setLoading('register', false);
+    clearErrors($('#loginForm'));
+    clearErrors($('#registerForm'));
+    $('#login-username').value = '';
+    $('#login-password').value = '';
+    $('#reg-username').value = '';
+    $('#reg-email').value = '';
+    $('#reg-password').value = '';
+    $('#reg-confirm').value = '';
+    $$('.eye').forEach(function (b) { b.textContent = '显示'; });
+    ['login-password', 'reg-password', 'reg-confirm'].forEach(function (id) {
+      var inp = document.getElementById(id);
+      if (inp) inp.type = 'password';
+    });
+
+    var isAuth = scene === 'login' || scene === 'register' || scene === 'ratelimit';
+    $('#homeLayer').hidden = !isAuth;
+    $('#authOverlay').hidden = !isAuth;
+    $('#chatLayer').hidden = isAuth;
+
+    if (isAuth) {
+      state.signedIn = false;
+      renderHomeUser();
+      if (scene === 'register') switchTab('register'); else switchTab('login');
+      if (scene === 'ratelimit') {
+        $('#login-username').value = 'demo';
+        $('#login-password').value = '123456';
+        startRateLimit('login', 60);
+        toast('已触发 429：尝试次数过多，请稍后再试');
+      }
+      renderNotes(scene);
+    } else {
+      $('#composerInput').value = '';
+      $('#handoffBanner').hidden = true;
+      renderNotes(scene);
+      if (scene === 'guard') runGuard(); else runHandoff();
+    }
+  }
+
+  /* ==================== bootstrap ==================== */
+  bindAuthEvents();
+
+  $$('#tabs .tab').forEach(function (t) {
+    t.addEventListener('click', function () { setScene(t.getAttribute('data-scene')); });
+  });
+
+  $('#composerSend').addEventListener('click', function () {
+    if (state.scene === 'guard') runGuard();
+    else if (state.scene === 'handoff') toast('交互稿演示：输入框保持可用，发送的消息会重新经过入口护栏');
+  });
+  $('#composerInput').addEventListener('keydown', function (e) {
+    if (e.key === 'Enter' && !e.shiftKey) {
+      e.preventDefault();
+      $('#composerSend').click();
+    }
+  });
+
+  renderHomeUser();
+  var initial = (location.hash || '').replace('#', '');
+  setScene(NOTES[initial] ? initial : 'login');
+})();
+</script>
+</body>
+</html>
